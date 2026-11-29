@@ -1,0 +1,39 @@
+
+---
+
+### Week 1: Financial Statement Analysis (`week1_analysis.py`)
+
+```python
+import pandas as pd
+
+# Infosys Limited Consolidated Financial Data (INR Crores, FY22 - FY24)
+data = {
+    'Metric': [
+        'Revenue from Operations', 'Cost of Sales', 'Gross Profit',
+        'Operating Profit (EBIT)', 'Net Profit (PAT)', 'Current Assets',
+        'Cash & Cash Equivalents', 'Total Assets', 'Current Liabilities',
+        'Total Debt', 'Shareholders Equity', 'Inventory', 'Accounts Receivable'
+    ],
+    'FY22': [121641, 81998, 39643, 28015, 22110, 67185, 17472, 117885, 33603, 5474, 75350, 0, 22698],
+    'FY23': [146767, 102353, 44414, 30905, 24095, 70881, 12173, 125816, 39186, 8299, 75407, 0, 25424],
+    'FY24': [153670, 107413, 46257, 31747, 26233, 89417, 14786, 137814, 38794, 8359, 88116, 0, 30193]
+}
+
+df = pd.DataFrame(data).set_index('Metric')
+ratios = pd.DataFrame(index=['FY22', 'FY23', 'FY24'])
+
+for yr in ['FY22', 'FY23', 'FY24']:
+    ratios.loc[yr, 'Current Ratio'] = round(df.loc['Current Assets', yr] / df.loc['Current Liabilities', yr], 2)
+    ratios.loc[yr, 'Quick Ratio'] = round((df.loc['Current Assets', yr] - df.loc['Inventory', yr]) / df.loc['Current Liabilities', yr], 2)
+    ratios.loc[yr, 'Debt-to-Equity'] = round(df.loc['Total Debt', yr] / df.loc['Shareholders Equity', yr], 2)
+    ratios.loc[yr, 'Gross Margin (%)'] = round((df.loc['Gross Profit', yr] / df.loc['Revenue from Operations', yr]) * 100, 2)
+    ratios.loc[yr, 'Operating Margin (%)'] = round((df.loc['Operating Profit (EBIT)', yr] / df.loc['Revenue from Operations', yr]) * 100, 2)
+    ratios.loc[yr, 'Net Profit Margin (%)'] = round((df.loc['Net Profit (PAT)', yr] / df.loc['Revenue from Operations', yr]) * 100, 2)
+    ratios.loc[yr, 'ROE (%)'] = round((df.loc['Net Profit (PAT)', yr] / df.loc['Shareholders Equity', yr]) * 100, 2)
+    ratios.loc[yr, 'ROA (%)'] = round((df.loc['Net Profit (PAT)', yr] / df.loc['Total Assets', yr]) * 100, 2)
+    ratios.loc[yr, 'Asset Turnover'] = round(df.loc['Revenue from Operations', yr] / df.loc['Total Assets', yr], 2)
+    ratios.loc[yr, 'Receivables Turnover'] = round(df.loc['Revenue from Operations', yr] / df.loc['Accounts Receivable', yr], 2)
+
+print("=== INFOSYS LIMITED RATIO ANALYSIS (FY22 - FY24) ===")
+print(ratios.to_string())
+ratios.to_csv("infosys_financial_ratios.csv")
